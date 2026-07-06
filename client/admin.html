@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexus · Admin Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/images/logo.svg" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+      /* Admin-specific layout on top of the shared design system. */
+      .admin { max-width: 1280px; margin: 0 auto; padding: 22px; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 18px; }
+      .admin__head { display: flex; align-items: center; gap: 14px; }
+      .admin__head h1 { font-size: 1.4rem; font-weight: 800; }
+      .admin__grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: min-content; gap: 14px; overflow-y: auto; padding-bottom: 20px; }
+      .stat { padding: 18px; border-radius: var(--r-lg); }
+      .stat__label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-mut); }
+      .stat__value { font-size: 1.9rem; font-weight: 800; margin-top: 4px; }
+      .stat__value .grad-text { display: inline; }
+      .panel { grid-column: span 2; padding: 18px; border-radius: var(--r-lg); display: flex; flex-direction: column; min-height: 260px; }
+      .panel--wide { grid-column: span 4; }
+      .panel__title { font-weight: 700; margin-bottom: 12px; display:flex; justify-content:space-between; align-items:center; }
+      .feed { flex: 1; overflow-y: auto; font-family: var(--font-mono); font-size: 0.78rem; display: flex; flex-direction: column; gap: 4px; }
+      .row { display: flex; gap: 10px; padding: 5px 8px; border-radius: 8px; }
+      .row:hover { background: var(--surface-2); }
+      .pill { padding: 1px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
+      .pill--allow { background: rgba(34,197,94,.16); color:#22c55e; }
+      .pill--warn { background: rgba(234,179,8,.16); color:#eab308; }
+      .pill--block { background: rgba(239,68,68,.16); color:#ef4444; }
+      .lvl-error { color:#ef4444; } .lvl-warn { color:#eab308; } .lvl-info{color:#818cf8;} .lvl-debug{color:var(--text-mut);}
+      .client-row { display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-radius:10px; font-size:.82rem; }
+      .client-row:hover{background:var(--surface-2);}
+      .bar { height:8px; border-radius:999px; background:var(--surface); overflow:hidden; margin-top:8px;}
+      .bar > i { display:block; height:100%; background:var(--grad-brand); width:0; transition:width .4s var(--ease);}
+      .gate { position:fixed; inset:0; display:grid; place-items:center; background:var(--bg); z-index:10; }
+      .gate__card { width:min(400px,90%); padding:34px; border-radius:var(--r-xl); text-align:center; }
+      @media (max-width:900px){ .admin__grid{grid-template-columns:repeat(2,1fr);} .panel,.panel--wide{grid-column:span 2;} }
+    </style>
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"><div class="bg-gradient"></div><div class="bg-blob bg-blob--1"></div><div class="bg-blob bg-blob--2"></div><div class="bg-grid"></div></div>
+
+    <!-- Auth gate -->
+    <div class="gate" id="gate">
+      <div class="gate__card glass">
+        <div class="onboard__logo" style="margin:0 auto 18px"><svg viewBox="0 0 48 48" width="56" height="56"><use href="/assets/images/logo.svg#logo"/></svg></div>
+        <h1 style="font-size:1.4rem;font-weight:800">Admin Access</h1>
+        <p class="muted" style="margin:8px 0 20px">Enter the <code>ADMIN_TOKEN</code> from your <code>.env</code>.</p>
+        <form id="gate-form" class="onboard__form">
+          <input class="field__input" id="token" type="password" placeholder="Admin token" style="padding-right:18px" />
+          <button class="btn btn--primary btn--block" type="submit">Unlock Dashboard</button>
+        </form>
+        <p class="muted" id="gate-error" style="color:#ef4444;margin-top:12px"></p>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="admin hidden" id="admin">
+      <div class="admin__head">
+        <svg viewBox="0 0 48 48" width="36" height="36"><use href="/assets/images/logo.svg#logo"/></svg>
+        <h1>Admin <span class="grad-text">Dashboard</span></h1>
+        <span class="conn" id="conn" data-state="connecting" style="margin-left:auto"><i class="conn__dot"></i><span class="conn__label">connecting</span></span>
+        <button class="btn btn--danger" id="clear-btn">Clear Chat</button>
+        <a class="btn btn--ghost" href="/">← App</a>
+      </div>
+
+      <div class="admin__grid">
+        <div class="stat glass"><div class="stat__label">Online now</div><div class="stat__value"><span class="grad-text" id="s-online">0</span></div></div>
+        <div class="stat glass"><div class="stat__label">Total messages</div><div class="stat__value" id="s-messages">0</div></div>
+        <div class="stat glass"><div class="stat__label">Active rooms</div><div class="stat__value" id="s-rooms">0</div></div>
+        <div class="stat glass"><div class="stat__label">In queue</div><div class="stat__value" id="s-queue">0</div></div>
+
+        <div class="stat glass"><div class="stat__label">Msgs / min</div><div class="stat__value" id="s-rate">0</div></div>
+        <div class="stat glass"><div class="stat__label">Blocked</div><div class="stat__value" id="s-blocked">0</div></div>
+        <div class="stat glass"><div class="stat__label">AI active</div><div class="stat__value" id="s-ai">0</div></div>
+        <div class="stat glass"><div class="stat__label">Uploads</div><div class="stat__value" id="s-uploads">0</div></div>
+
+        <!-- Memory & system -->
+        <div class="panel glass">
+          <div class="panel__title">System</div>
+          <div style="font-size:.84rem;display:grid;gap:10px">
+            <div>Heap used <span id="s-heap" class="muted"></span><div class="bar"><i id="heap-bar"></i></div></div>
+            <div>RSS memory <span id="s-rss" class="muted"></span></div>
+            <div>Uptime <span id="s-uptime" class="muted"></span></div>
+            <div>Node <span id="s-node" class="muted"></span> · CPUs <span id="s-cpus" class="muted"></span></div>
+          </div>
+        </div>
+
+        <!-- Connected clients -->
+        <div class="panel glass">
+          <div class="panel__title">Connected clients <span class="muted" id="client-count"></span></div>
+          <div class="feed" id="clients"></div>
+        </div>
+
+        <!-- Moderation feed -->
+        <div class="panel panel--wide glass">
+          <div class="panel__title">Moderation feed</div>
+          <div class="feed" id="mod-feed"></div>
+        </div>
+
+        <!-- Live logs -->
+        <div class="panel panel--wide glass">
+          <div class="panel__title">Server logs <span class="muted">live</span></div>
+          <div class="feed" id="logs"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      // Minimal, self-contained admin client. Mirrors the wire protocol.
+      const MSG = {
+        ADMIN_AUTH: 'admin:auth', ADMIN_SNAPSHOT: 'admin:snapshot', ADMIN_LOG: 'admin:log',
+        MOD_EVENT: 'mod:event', ADMIN_ACTION: 'admin:action', ERROR: 'error', HELLO: 'hello',
+      };
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const bytes = (n) => { const u = ['B','KB','MB','GB']; let i=0; while(n>=1024&&i<3){n/=1024;i++;} return n.toFixed(1)+' '+u[i]; };
+      const dur = (ms) => { const s=Math.floor(ms/1000); const h=Math.floor(s/3600),m=Math.floor(s%3600/60); return `${h}h ${m}m`; };
+
+      let ws, token;
+      function connect() {
+        const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+        ws = new WebSocket(`${proto}://${location.host}/ws`);
+        ws.onopen = () => { setConn('open'); ws.send(JSON.stringify({ t: MSG.ADMIN_AUTH, d: { token } })); };
+        ws.onclose = () => { setConn('closed'); setTimeout(connect, 2000); };
+        ws.onerror = () => setConn('error');
+        ws.onmessage = (ev) => {
+          const { t, d } = JSON.parse(ev.data);
+          if (t === MSG.ERROR) return authFailed(d.message);
+          if (t === MSG.ADMIN_SNAPSHOT) return render(d);
+          if (t === MSG.ADMIN_LOG) return addLog(d);
+          if (t === MSG.MOD_EVENT) return addMod(d);
+        };
+      }
+      function setConn(state) {
+        const el = $('#conn'); el.dataset.state = state === 'open' ? 'open' : state;
+        el.querySelector('.conn__label').textContent = state === 'open' ? 'live' : state;
+      }
+      function authFailed(msg) { $('#gate-error').textContent = msg || 'Invalid token'; $('#gate').classList.remove('hidden'); $('#admin').classList.add('hidden'); }
+
+      $('#gate-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        token = $('#token').value.trim();
+        if (!token) return;
+        $('#gate').classList.add('hidden'); $('#admin').classList.remove('hidden');
+        connect();
+      });
+      $('#clear-btn').addEventListener('click', () => {
+        if (confirm('Clear the global chat for everyone?')) ws.send(JSON.stringify({ t: MSG.ADMIN_ACTION, d: { action: 'clear' } }));
+      });
+
+      function render(d) {
+        const c = d.metrics.counters, m = d.metrics;
+        $('#s-online').textContent = c.connectionsCurrent;
+        $('#s-messages').textContent = c.messagesTotal.toLocaleString();
+        $('#s-rooms').textContent = d.rooms;
+        $('#s-queue').textContent = d.queue;
+        $('#s-rate').textContent = m.messagesPerMinute;
+        $('#s-blocked').textContent = c.moderationBlocked;
+        $('#s-ai').textContent = c.aiRequestsActive;
+        $('#s-uploads').textContent = c.uploadsTotal;
+        $('#s-heap').textContent = `${bytes(m.memory.heapUsed)} / ${bytes(m.memory.heapTotal)}`;
+        $('#heap-bar').style.width = (m.memory.heapUsed / m.memory.heapTotal * 100) + '%';
+        $('#s-rss').textContent = bytes(m.memory.rss);
+        $('#s-uptime').textContent = dur(m.uptimeMs);
+        $('#s-node').textContent = m.system.nodeVersion;
+        $('#s-cpus').textContent = m.system.cpus;
+
+        $('#client-count').textContent = `(${d.clients.length})`;
+        $('#clients').innerHTML = d.clients.map((cl) => `
+          <div class="client-row">
+            <span><b>${esc(cl.username || 'anon')}</b> <span class="muted">${esc(cl.ip)}</span>${cl.roomId ? ' 🔗' : ''}</span>
+            <span><span class="muted">${dur(cl.connectedFor)}</span>
+            <button class="btn btn--danger" style="padding:2px 8px;font-size:.7rem" data-kick="${cl.id}">kick</button></span>
+          </div>`).join('') || '<span class="muted">No clients</span>';
+        $('#clients').querySelectorAll('[data-kick]').forEach((b) =>
+          b.addEventListener('click', () => ws.send(JSON.stringify({ t: MSG.ADMIN_ACTION, d: { action: 'kick', target: b.dataset.kick } }))));
+
+        if (d.moderation?.length && !$('#mod-feed').dataset.seeded) {
+          $('#mod-feed').dataset.seeded = '1';
+          d.moderation.slice(0, 40).forEach(addMod);
+        }
+        if (d.logs?.length && !$('#logs').dataset.seeded) {
+          $('#logs').dataset.seeded = '1';
+          d.logs.slice(-60).forEach(addLog);
+        }
+      }
+
+      function addMod(e) {
+        const feed = $('#mod-feed');
+        const row = document.createElement('div');
+        row.className = 'row';
+        const time = new Date(e.ts).toLocaleTimeString();
+        row.innerHTML = `<span class="muted">${time}</span>
+          <span class="pill pill--${e.decision}">${e.decision}</span>
+          <span style="color:#c084fc">${esc(e.category)}</span>
+          <span class="muted">${Math.round((e.confidence||0)*100)}%</span>
+          <span>${esc(e.user || e.actor || '')}: ${esc((e.preview||e.reason||'').slice(0,80))}</span>`;
+        feed.prepend(row);
+        while (feed.children.length > 80) feed.lastChild.remove();
+      }
+
+      function addLog(e) {
+        const logs = $('#logs');
+        const row = document.createElement('div');
+        row.className = 'row';
+        const time = new Date(e.time).toLocaleTimeString();
+        row.innerHTML = `<span class="muted">${time}</span>
+          <span class="lvl-${e.level}">[${e.level}]</span>
+          <span style="color:#818cf8">(${esc(e.scope)})</span>
+          <span>${esc(e.message)}</span>`;
+        logs.prepend(row);
+        while (logs.children.length > 120) logs.lastChild.remove();
+      }
+    </script>
+  </body>
+</html>

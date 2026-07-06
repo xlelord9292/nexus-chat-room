@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" aria-label="Architecture diagram">
+  <defs>
+    <linearGradient id="a1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+    <linearGradient id="a2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+    <linearGradient id="a3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0l8 3-8 3z" fill="#8b90c9"/></marker>
+    <style>
+      .lbl{font-family:Inter,Arial,sans-serif;fill:#e5e7ff;font-weight:700;font-size:16px}
+      .sub{font-family:Inter,Arial,sans-serif;fill:#a6abcf;font-size:12px}
+      .edge{stroke:#8b90c9;stroke-width:2;fill:none;marker-end:url(#arrow)}
+      .box{rx:16;stroke-opacity:0.5}
+    </style>
+  </defs>
+  <rect width="900" height="460" rx="20" fill="#0b0d1a"/>
+
+  <!-- Clients -->
+  <g>
+    <rect x="40" y="60" width="200" height="90" rx="16" fill="#12152b" stroke="#6366f1"/>
+    <text x="60" y="95" class="lbl">Browser Client</text>
+    <text x="60" y="118" class="sub">HTML · CSS · Vanilla ES modules</text>
+    <text x="60" y="136" class="sub">WSClient · reconnect · heartbeat</text>
+  </g>
+  <g>
+    <rect x="40" y="300" width="200" height="90" rx="16" fill="#12152b" stroke="#06b6d4"/>
+    <text x="60" y="335" class="lbl">Admin Dashboard</text>
+    <text x="60" y="358" class="sub">Live metrics · moderation feed</text>
+    <text x="60" y="376" class="sub">token-authenticated WS channel</text>
+  </g>
+
+  <!-- Server core -->
+  <rect x="350" y="40" width="240" height="380" rx="20" fill="#160f2e" stroke="#8b5cf6" stroke-opacity="0.6"/>
+  <text x="470" y="70" class="lbl" text-anchor="middle">Node.js Server :4003</text>
+  <g>
+    <rect x="372" y="90" width="196" height="52" rx="12" fill="url(#a1)"/>
+    <text x="470" y="115" class="lbl" text-anchor="middle" fill="#fff">Express (static + API)</text>
+    <text x="470" y="132" class="sub" text-anchor="middle" fill="#e9e9ff">/ · /api · /uploads</text>
+  </g>
+  <g>
+    <rect x="372" y="152" width="196" height="52" rx="12" fill="url(#a2)"/>
+    <text x="470" y="177" class="lbl" text-anchor="middle" fill="#fff">ws WebSocketServer</text>
+    <text x="470" y="194" class="sub" text-anchor="middle" fill="#ffe9f6">origin check · heartbeat</text>
+  </g>
+  <g>
+    <rect x="372" y="214" width="196" height="46" rx="12" fill="#241b3f" stroke="#8b5cf6"/>
+    <text x="470" y="242" class="lbl" text-anchor="middle">Hub · router</text>
+  </g>
+  <g>
+    <rect x="372" y="268" width="94" height="44" rx="10" fill="#1a2240" stroke="#6366f1"/>
+    <text x="419" y="295" class="sub" text-anchor="middle" fill="#c7d2fe">Matchmaker</text>
+    <rect x="474" y="268" width="94" height="44" rx="10" fill="#1a2240" stroke="#6366f1"/>
+    <text x="521" y="295" class="sub" text-anchor="middle" fill="#c7d2fe">Uploads</text>
+    <rect x="372" y="320" width="94" height="44" rx="10" fill="#1a2240" stroke="#6366f1"/>
+    <text x="419" y="347" class="sub" text-anchor="middle" fill="#c7d2fe">Metrics</text>
+    <rect x="474" y="320" width="94" height="44" rx="10" fill="#1a2240" stroke="#6366f1"/>
+    <text x="521" y="347" class="sub" text-anchor="middle" fill="#c7d2fe">Moderation</text>
+  </g>
+
+  <!-- AI backend -->
+  <g>
+    <rect x="680" y="150" width="180" height="160" rx="16" fill="#12152b" stroke="#ec4899"/>
+    <text x="700" y="185" class="lbl">llama.cpp</text>
+    <text x="700" y="207" class="sub">HTTP server (OpenAI API)</text>
+    <text x="700" y="229" class="sub">/v1/chat/completions</text>
+    <text x="700" y="255" class="sub">• Assistant (streaming)</text>
+    <text x="700" y="275" class="sub">• Moderation (classify)</text>
+    <text x="700" y="295" class="sub">• Vision (optional)</text>
+  </g>
+
+  <!-- Edges -->
+  <path class="edge" d="M240 105 H348"/>
+  <path class="edge" d="M240 345 H348" transform="translate(0,-160)"/>
+  <path class="edge" d="M240 345 H348"/>
+  <path class="edge" d="M590 180 H678"/>
+  <text x="300" y="98" class="sub">WSS /ws</text>
+  <text x="300" y="330" class="sub">admin:auth</text>
+  <text x="600" y="172" class="sub">HTTP</text>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" role="img" aria-label="AI moderation pipeline">
+  <defs>
+    <linearGradient id="mg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+    <marker id="ma" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0l8 3-8 3z" fill="#8b90c9"/></marker>
+    <style>
+      .h{font-family:Inter,Arial,sans-serif;fill:#fff;font-weight:700;font-size:15px}
+      .s{font-family:Inter,Arial,sans-serif;fill:#c7d2fe;font-size:11px}
+      .e{stroke:#8b90c9;stroke-width:2;fill:none;marker-end:url(#ma)}
+    </style>
+  </defs>
+  <rect width="900" height="300" rx="18" fill="#0b0d1a"/>
+  <text x="30" y="40" class="h" font-size="18">AI Moderation Pipeline</text>
+
+  <g>
+    <rect x="30" y="110" width="130" height="70" rx="14" fill="#1a2240" stroke="#6366f1"/>
+    <text x="95" y="140" class="h" text-anchor="middle">Content</text>
+    <text x="95" y="160" class="s" text-anchor="middle">msg · file · name</text>
+  </g>
+  <path class="e" d="M160 145 H210"/>
+
+  <g>
+    <rect x="212" y="110" width="150" height="70" rx="14" fill="#241b3f" stroke="#8b5cf6"/>
+    <text x="287" y="135" class="h" text-anchor="middle">1 · Heuristics</text>
+    <text x="287" y="155" class="s" text-anchor="middle">spam · repeat · bad TLD</text>
+    <text x="287" y="171" class="s" text-anchor="middle">instant · local</text>
+  </g>
+  <path class="e" d="M362 145 H412"/>
+
+  <g>
+    <rect x="414" y="95" width="160" height="100" rx="14" fill="url(#mg)"/>
+    <text x="494" y="125" class="h" text-anchor="middle">2 · AI Classify</text>
+    <text x="494" y="145" class="s" text-anchor="middle" fill="#fff">llama.cpp · 15 categories</text>
+    <text x="494" y="163" class="s" text-anchor="middle" fill="#fff">JSON verdict</text>
+    <text x="494" y="181" class="s" text-anchor="middle" fill="#fff">confidence score</text>
+  </g>
+  <path class="e" d="M574 145 H624"/>
+
+  <g>
+    <rect x="626" y="110" width="130" height="70" rx="14" fill="#241b3f" stroke="#ec4899"/>
+    <text x="691" y="135" class="h" text-anchor="middle">3 · Vision</text>
+    <text x="691" y="155" class="s" text-anchor="middle">optional multimodal</text>
+    <text x="691" y="171" class="s" text-anchor="middle">image scan</text>
+  </g>
+  <path class="e" d="M756 145 H806"/>
+
+  <g>
+    <rect x="808" y="110" width="70" height="70" rx="14" fill="#052e1a" stroke="#22c55e"/>
+    <text x="843" y="140" class="h" text-anchor="middle" font-size="12">Verdict</text>
+    <text x="843" y="160" class="s" text-anchor="middle">allow</text>
+    <text x="843" y="174" class="s" text-anchor="middle">warn/block</text>
+  </g>
+
+  <text x="30" y="240" class="s" font-size="13" fill="#a6abcf">Most-severe wins · low-confidence blocks downgrade to warn · child-safety always blocks · fail-open or fail-closed configurable.</text>
+  <text x="30" y="262" class="s" font-size="13" fill="#a6abcf">Disable entirely with AI_MODERATION=false — the chat keeps working normally.</text>
+</svg>

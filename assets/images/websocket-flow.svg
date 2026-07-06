@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" width="860" height="380" role="img" aria-label="WebSocket handshake and message flow">
+  <defs>
+    <style>
+      .h{font-family:Inter,Arial,sans-serif;fill:#e5e7ff;font-weight:700;font-size:16px}
+      .t{font-family:Inter,Arial,sans-serif;fill:#c7d2fe;font-size:13px}
+      .m{font-family:ui-monospace,monospace;fill:#a5b4fc;font-size:12px}
+      .life{stroke:#3b3f66;stroke-width:2;stroke-dasharray:4 5}
+      .msg{stroke:#8b5cf6;stroke-width:2}
+      .msg2{stroke:#06b6d4;stroke-width:2}
+    </style>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0l8 3-8 3z" fill="#8b5cf6"/></marker>
+    <marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0l8 3-8 3z" fill="#06b6d4"/></marker>
+  </defs>
+  <rect width="860" height="380" rx="18" fill="#0b0d1a"/>
+
+  <rect x="90" y="30" width="150" height="40" rx="10" fill="#6366f1"/>
+  <text x="165" y="55" class="h" text-anchor="middle" fill="#fff">Client</text>
+  <rect x="620" y="30" width="150" height="40" rx="10" fill="#ec4899"/>
+  <text x="695" y="55" class="h" text-anchor="middle" fill="#fff">Server :4003</text>
+
+  <line class="life" x1="165" y1="70" x2="165" y2="360"/>
+  <line class="life" x1="695" y1="70" x2="695" y2="360"/>
+
+  <!-- handshake -->
+  <line class="msg" x1="165" y1="100" x2="695" y2="100" marker-end="url(#a)"/>
+  <text x="180" y="94" class="m">GET /ws · Upgrade: websocket</text>
+  <line class="msg2" x1="695" y1="130" x2="165" y2="130" marker-end="url(#b)"/>
+  <text x="360" y="124" class="m">101 Switching Protocols</text>
+
+  <text x="430" y="160" class="t" text-anchor="middle">— TCP now upgraded · full-duplex persistent connection —</text>
+
+  <!-- hello -->
+  <line class="msg2" x1="695" y1="188" x2="165" y2="188" marker-end="url(#b)"/>
+  <text x="360" y="182" class="m">{ t:"hello", capabilities }</text>
+  <line class="msg" x1="165" y1="216" x2="695" y2="216" marker-end="url(#a)"/>
+  <text x="180" y="210" class="m">{ t:"identify", username }</text>
+  <line class="msg2" x1="695" y1="244" x2="165" y2="244" marker-end="url(#b)"/>
+  <text x="360" y="238" class="m">{ t:"ready" } + history + presence</text>
+
+  <!-- chat -->
+  <line class="msg" x1="165" y1="278" x2="695" y2="278" marker-end="url(#a)"/>
+  <text x="180" y="272" class="m">{ t:"chat", text } → moderation</text>
+  <line class="msg2" x1="695" y1="300" x2="165" y2="300" marker-end="url(#b)"/>
+  <text x="360" y="294" class="m">broadcast { t:"chat" } to all peers</text>
+
+  <!-- heartbeat -->
+  <line class="msg2" x1="695" y1="334" x2="165" y2="334" marker-end="url(#b)"/>
+  <text x="360" y="328" class="m">ping ↔ pong (every 30s · liveness)</text>
+</svg>

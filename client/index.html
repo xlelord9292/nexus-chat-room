@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0b0d17" />
+    <meta
+      name="description"
+      content="A modern real-time chat platform built on WebSockets — global chat, Omegle-style matchmaking, and optional local AI powered by llama.cpp."
+    />
+    <title>Nexus · Real-Time Chat</title>
+
+    <link rel="icon" type="image/svg+xml" href="/assets/images/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <!-- ================================================================ -->
+    <!--  Animated background layers                                      -->
+    <!-- ================================================================ -->
+    <div class="bg" aria-hidden="true">
+      <div class="bg-gradient"></div>
+      <div class="bg-blob bg-blob--1"></div>
+      <div class="bg-blob bg-blob--2"></div>
+      <div class="bg-blob bg-blob--3"></div>
+      <div class="bg-grid"></div>
+      <canvas id="particles" class="bg-particles"></canvas>
+    </div>
+
+    <!-- ================================================================ -->
+    <!--  Loading screen                                                  -->
+    <!-- ================================================================ -->
+    <div id="loader" class="loader">
+      <div class="loader__ring"></div>
+      <div class="loader__logo">
+        <svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true">
+          <use href="/assets/images/logo.svg#logo" />
+        </svg>
+      </div>
+      <p class="loader__text">Connecting to the realtime network…</p>
+    </div>
+
+    <!-- ================================================================ -->
+    <!--  Onboarding / username modal                                     -->
+    <!-- ================================================================ -->
+    <div id="onboard" class="onboard hidden">
+      <div class="onboard__card glass">
+        <div class="onboard__logo">
+          <svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true">
+            <use href="/assets/images/logo.svg#logo" />
+          </svg>
+        </div>
+        <h1 class="onboard__title">Welcome to <span class="grad-text">Nexus</span></h1>
+        <p class="onboard__subtitle">
+          A blazing-fast, real-time chat platform. Pick a name and dive in.
+        </p>
+        <form id="onboard-form" class="onboard__form" autocomplete="off">
+          <div class="field">
+            <input
+              id="username-input"
+              class="field__input"
+              type="text"
+              maxlength="24"
+              placeholder="Choose a username"
+              aria-label="Username"
+              required
+            />
+            <button type="button" id="dice-btn" class="field__icon-btn" title="Random name">🎲</button>
+          </div>
+          <button type="submit" class="btn btn--primary btn--block">
+            <span>Enter Chat</span>
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M5 12h14m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <div class="onboard__badges">
+          <span class="chip"><i class="dot dot--live"></i> WebSocket</span>
+          <span class="chip">⚡ Zero-refresh</span>
+          <span class="chip">🔒 Sanitised</span>
+          <span class="chip" id="onboard-ai-chip" hidden>🤖 AI</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!--  Main application shell                                          -->
+    <!-- ================================================================ -->
+    <div id="app" class="app hidden">
+      <!-- ===================== Sidebar ===================== -->
+      <aside class="sidebar glass" id="sidebar">
+        <div class="sidebar__brand">
+          <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+            <use href="/assets/images/logo.svg#logo" />
+          </svg>
+          <div>
+            <div class="sidebar__title grad-text">Nexus</div>
+            <div class="sidebar__tag">realtime chat</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav__item is-active" data-view="global">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2c1.6 0 3 3.6 3 8s-1.4 8-3 8-3-3.6-3-8 1.4-8 3-8ZM4.3 9h15.4M4.3 15h15.4" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+            <span>Global Chat</span>
+            <span class="nav__badge" id="nav-online">0</span>
+          </button>
+          <button class="nav__item" data-view="rooms">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3 2.7-5 6-5s6 2 6 5m2-5c2.6.2 6 1.8 6 5"/></svg>
+            <span>Random Rooms</span>
+          </button>
+          <button class="nav__item" data-view="ai" id="nav-ai" hidden>
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 3v3m0 12v3M5 12H2m20 0h-3M6.5 6.5 8 8m8 8 1.5 1.5m0-11L16 8M8 16l-1.5 1.5"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span>AI Assistant</span>
+            <span class="nav__badge nav__badge--ai">beta</span>
+          </button>
+        </nav>
+
+        <div class="sidebar__section">
+          <div class="sidebar__section-title">
+            <span>Online</span>
+            <span id="online-count" class="muted">0</span>
+          </div>
+          <ul class="userlist" id="userlist"></ul>
+        </div>
+
+        <div class="sidebar__footer">
+          <button class="btn btn--ghost btn--block" id="settings-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="m19.4 13-.3 1 1.5 2-1.7 1.7-2-1.5-1 .4-.5 2.3h-2.4l-.5-2.3-1-.4-2 1.5L5.4 16l1.5-2-.3-1-2.3-.6v-2.3l2.3-.6.3-1-1.5-2L7.1 3l2 1.5 1-.4L10.6 2h2.4l.5 2.3 1 .4 2-1.5 1.7 1.7-1.5 2 .3 1 2.3.6v2.3l-2.3.6Z"/></svg>
+            <span>Settings</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- ===================== Main column ===================== -->
+      <main class="main">
+        <!-- Top bar -->
+        <header class="topbar glass">
+          <button class="icon-btn topbar__menu" id="menu-btn" aria-label="Menu">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="topbar__title" id="topbar-title">Global Chat</div>
+          <div class="topbar__status">
+            <span class="conn" id="conn-status" data-state="connecting">
+              <i class="conn__dot"></i>
+              <span class="conn__label">connecting</span>
+            </span>
+            <span class="latency" id="latency" title="Round-trip latency">— ms</span>
+          </div>
+          <div class="topbar__actions">
+            <button class="icon-btn" id="theme-btn" title="Toggle theme" aria-label="Toggle theme">
+              <svg class="ic-moon" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+              <svg class="ic-sun" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+            </button>
+            <button class="icon-btn" id="sound-btn" title="Toggle sounds" aria-label="Toggle sounds">
+              <svg class="ic-sound-on" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M4 9v6h4l5 5V4L8 9H4Z"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M16 8.5a4 4 0 0 1 0 7M18.5 6a7.5 7.5 0 0 1 0 12"/></svg>
+              <svg class="ic-sound-off" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M4 9v6h4l5 5V4L8 9H4Z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m16 9 5 6m0-6-5 6"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- ============== VIEW: Global chat ============== -->
+        <section class="view view--global is-active" data-view="global">
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="typing-bar" id="typing-bar"></div>
+          <div class="scroll-pin hidden" id="scroll-pin">
+            <button class="btn btn--pill" id="scroll-bottom">↓ New messages</button>
+          </div>
+          <div class="composer glass">
+            <div class="composer__attach">
+              <button class="icon-btn" id="attach-btn" title="Attach a file" aria-label="Attach">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M21 11.5 12.5 20a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7.5-7.5"/></svg>
+              </button>
+              <input type="file" id="file-input" hidden multiple />
+              <button class="icon-btn" id="emoji-btn" title="Emoji" aria-label="Emoji">😊</button>
+            </div>
+            <div class="composer__field">
+              <div id="reply-preview" class="reply-preview hidden"></div>
+              <textarea
+                id="composer-input"
+                class="composer__input"
+                rows="1"
+                maxlength="4000"
+                placeholder="Message the global room…   (try /help)"
+                aria-label="Message input"
+              ></textarea>
+              <div id="slash-hint" class="slash-hint hidden"></div>
+            </div>
+            <button class="btn btn--send" id="send-btn" aria-label="Send">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 11 21 3l-8 18-2-7-8-3Z"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ============== VIEW: Random rooms ============== -->
+        <section class="view view--rooms" data-view="rooms">
+          <div class="room" id="room">
+            <!-- Idle / lobby state -->
+            <div class="room__lobby" id="room-lobby">
+              <div class="room__art">
+                <svg viewBox="0 0 240 160" width="240" height="160" aria-hidden="true">
+                  <use href="/assets/images/rooms.svg#rooms" />
+                </svg>
+              </div>
+              <h2 class="room__title">Meet someone new</h2>
+              <p class="room__subtitle">
+                Get paired 1-on-1 with a random person. Skip anytime to find someone else.
+              </p>
+              <button class="btn btn--primary btn--lg" id="find-btn">
+                <span class="pulse-dot"></span> Find Someone
+              </button>
+              <div class="room__hint muted">You can <kbd>Esc</kbd> to leave a chat, or <kbd>Ctrl</kbd>+<kbd>→</kbd> to skip.</div>
+            </div>
+
+            <!-- Searching state -->
+            <div class="room__searching hidden" id="room-searching">
+              <div class="radar">
+                <div class="radar__sweep"></div>
+                <div class="radar__ring"></div>
+                <div class="radar__ring radar__ring--2"></div>
+                <div class="radar__core"></div>
+              </div>
+              <h3 class="room__searching-text">Searching for a partner…</h3>
+              <p class="muted" id="queue-info">You're in the queue</p>
+              <button class="btn btn--ghost" id="cancel-find-btn">Cancel</button>
+            </div>
+
+            <!-- Active 1:1 chat -->
+            <div class="room__active hidden" id="room-active">
+              <div class="room__header glass">
+                <div class="room__partner">
+                  <span class="avatar" id="partner-avatar">?</span>
+                  <div>
+                    <div class="room__partner-name" id="partner-name">Stranger</div>
+                    <div class="room__partner-status" id="partner-status">connected</div>
+                  </div>
+                </div>
+                <div class="room__controls">
+                  <button class="btn btn--ghost" id="skip-btn">Skip →</button>
+                  <button class="btn btn--danger" id="leave-btn">Leave</button>
+                </div>
+              </div>
+              <div class="messages messages--room" id="room-messages"></div>
+              <div class="typing-bar" id="room-typing"></div>
+              <div class="composer glass">
+                <button class="icon-btn" id="room-attach-btn" title="Attach">
+                  <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M21 11.5 12.5 20a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7.5-7.5"/></svg>
+                </button>
+                <div class="composer__field">
+                  <textarea id="room-input" class="composer__input" rows="1" maxlength="4000" placeholder="Say hi 👋"></textarea>
+                </div>
+                <button class="btn btn--send" id="room-send-btn"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 11 21 3l-8 18-2-7-8-3Z"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============== VIEW: AI assistant ============== -->
+        <section class="view view--ai" data-view="ai">
+          <div class="ai" id="ai">
+            <div class="messages messages--ai" id="ai-messages">
+              <div class="ai-welcome">
+                <div class="ai-welcome__logo">🤖</div>
+                <h2>AI Assistant</h2>
+                <p class="muted">Ask anything. Responses stream in real time over WebSocket.</p>
+                <div class="ai-welcome__chips">
+                  <button class="chip chip--btn" data-prompt="Explain how WebSockets work">Explain WebSockets</button>
+                  <button class="chip chip--btn" data-prompt="Write a Python script to reverse a string">Write Python</button>
+                  <button class="chip chip--btn" data-prompt="Summarize the differences between TCP and UDP">TCP vs UDP</button>
+                </div>
+              </div>
+            </div>
+            <div class="composer glass">
+              <div class="composer__field">
+                <textarea id="ai-input" class="composer__input" rows="1" maxlength="8000" placeholder="Ask the AI…"></textarea>
+              </div>
+              <button class="btn btn--send" id="ai-send-btn" title="Send"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 11 21 3l-8 18-2-7-8-3Z"/></svg></button>
+              <button class="btn btn--danger hidden" id="ai-stop-btn" title="Stop">■ Stop</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ================================================================ -->
+    <!--  Settings drawer                                                 -->
+    <!-- ================================================================ -->
+    <div id="settings" class="drawer hidden" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="drawer__backdrop" data-close></div>
+      <div class="drawer__panel glass">
+        <div class="drawer__head">
+          <h2>Settings</h2>
+          <button class="icon-btn" data-close aria-label="Close settings">✕</button>
+        </div>
+        <div class="drawer__body" id="settings-body"><!-- injected by settings.js --></div>
+      </div>
+    </div>
+
+    <!-- Image lightbox / viewer -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+      <div class="lightbox__toolbar">
+        <span class="lightbox__caption" id="lightbox-caption"></span>
+        <div class="lightbox__actions">
+          <button class="icon-btn" id="lb-zoom-out" title="Zoom out">−</button>
+          <button class="icon-btn" id="lb-zoom-in" title="Zoom in">+</button>
+          <a class="icon-btn" id="lb-download" title="Download" download>⭳</a>
+          <a class="icon-btn" id="lb-open" title="Open original" target="_blank" rel="noopener">⤢</a>
+          <button class="icon-btn" id="lb-close" title="Close (Esc)">✕</button>
+        </div>
+      </div>
+      <div class="lightbox__stage" id="lightbox-stage">
+        <img id="lightbox-img" alt="Preview" draggable="false" />
+      </div>
+    </div>
+
+    <!-- Emoji picker -->
+    <div id="emoji-picker" class="emoji-picker glass hidden"></div>
+
+    <!-- Toast container -->
+    <div id="toasts" class="toasts" aria-live="assertive"></div>
+
+    <!-- ================================================================ -->
+    <!--  Scripts (native ES modules, no build step)                      -->
+    <!-- ================================================================ -->
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

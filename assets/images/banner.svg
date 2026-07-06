@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="Nexus — Chat Room With WebSocket">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0d1a"/>
+      <stop offset="1" stop-color="#12081f"/>
+    </linearGradient>
+    <linearGradient id="txt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#818cf8"/>
+      <stop offset="0.5" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.2" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#6366f1" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.85" cy="0.8" r="0.7">
+      <stop offset="0" stop-color="#ec4899" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#ec4899" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/><stop offset="0.5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="340" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="340" rx="24" fill="url(#glow1)"/>
+  <rect width="1200" height="340" rx="24" fill="url(#glow2)"/>
+
+  <!-- grid -->
+  <g stroke="#ffffff" stroke-opacity="0.05">
+    <path d="M0 60H1200M0 120H1200M0 180H1200M0 240H1200M0 300H1200"/>
+    <path d="M120 0V340M240 0V340M360 0V340M480 0V340M600 0V340M720 0V340M840 0V340M960 0V340M1080 0V340"/>
+  </g>
+
+  <!-- logo mark -->
+  <g transform="translate(90 96)">
+    <rect x="0" y="0" width="120" height="120" rx="34" fill="url(#logoGrad)"/>
+    <path d="M28 40h64a8 8 0 0 1 8 8v30a8 8 0 0 1-8 8H56l-16 14v-14h-4a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8Z" fill="#fff" fill-opacity="0.96"/>
+    <circle cx="46" cy="63" r="6" fill="#6366f1"/>
+    <circle cx="62" cy="63" r="6" fill="#8b5cf6"/>
+    <circle cx="78" cy="63" r="6" fill="#ec4899"/>
+  </g>
+
+  <!-- text -->
+  <text x="250" y="150" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800" fill="url(#txt)">Nexus</text>
+  <text x="252" y="196" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="600" fill="#e5e7ff">Chat Room With WebSocket</text>
+  <text x="252" y="234" font-family="Inter, Arial, sans-serif" font-size="18" fill="#8b90c9">Real-time global chat · Omegle-style rooms · optional local AI (llama.cpp)</text>
+
+  <!-- badges -->
+  <g font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600">
+    <g transform="translate(252 258)">
+      <rect width="132" height="34" rx="17" fill="#6366f1" fill-opacity="0.18" stroke="#818cf8" stroke-opacity="0.4"/>
+      <circle cx="20" cy="17" r="5" fill="#22c55e"/>
+      <text x="34" y="22" fill="#c7d2fe">WebSocket</text>
+    </g>
+    <g transform="translate(396 258)">
+      <rect width="118" height="34" rx="17" fill="#8b5cf6" fill-opacity="0.18" stroke="#c084fc" stroke-opacity="0.4"/>
+      <text x="18" y="22" fill="#e9d5ff">⚡ Zero-refresh</text>
+    </g>
+    <g transform="translate(526 258)">
+      <rect width="150" height="34" rx="17" fill="#ec4899" fill-opacity="0.18" stroke="#f472b6" stroke-opacity="0.4"/>
+      <text x="18" y="22" fill="#fbcfe8">🤖 AI Moderation</text>
+    </g>
+    <g transform="translate(688 258)">
+      <rect width="118" height="34" rx="17" fill="#06b6d4" fill-opacity="0.18" stroke="#22d3ee" stroke-opacity="0.4"/>
+      <text x="18" y="22" fill="#a5f3fc">🔒 Self-hosted</text>
+    </g>
+  </g>
+
+  <!-- floating chat bubbles decoration -->
+  <g opacity="0.9">
+    <g transform="translate(940 70)">
+      <rect width="180" height="52" rx="16" fill="#1e1b4b" stroke="#6366f1" stroke-opacity="0.4"/>
+      <circle cx="26" cy="26" r="12" fill="url(#logoGrad)"/>
+      <rect x="46" y="18" width="110" height="7" rx="3.5" fill="#c7d2fe" fill-opacity="0.7"/>
+      <rect x="46" y="30" width="70" height="7" rx="3.5" fill="#818cf8" fill-opacity="0.5"/>
+    </g>
+    <g transform="translate(980 150)">
+      <rect width="150" height="46" rx="16" fill="#3b0764" stroke="#c084fc" stroke-opacity="0.4"/>
+      <rect x="16" y="16" width="90" height="7" rx="3.5" fill="#e9d5ff" fill-opacity="0.7"/>
+      <rect x="16" y="28" width="60" height="7" rx="3.5" fill="#c084fc" fill-opacity="0.5"/>
+    </g>
+    <g transform="translate(930 224)">
+      <rect width="196" height="46" rx="16" fill="#1e1b4b" stroke="#ec4899" stroke-opacity="0.35"/>
+      <circle cx="24" cy="23" r="10" fill="#ec4899"/>
+      <rect x="42" y="15" width="130" height="7" rx="3.5" fill="#fbcfe8" fill-opacity="0.7"/>
+      <rect x="42" y="27" width="90" height="7" rx="3.5" fill="#f472b6" fill-opacity="0.5"/>
+    </g>
+  </g>
+</svg>

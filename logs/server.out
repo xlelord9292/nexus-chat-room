@@ -1,0 +1,23 @@
+
+  ╔══════════════════════════════════════════════════════╗
+  ║   Chat Room With WebSocket  ·  real-time platform     ║
+  ╚══════════════════════════════════════════════════════╝
+  ▶ App            http://localhost:4003
+  ▶ WebSocket      ws://localhost:4003/ws
+  ▶ Admin          http://localhost:4003/admin
+  ▶ Environment    development
+  ▶ AI assistant   disabled
+  ▶ AI moderation  disabled
+  ▶ Uploads        enabled (25 MB max)
+
+23:43:01 [INFO]  (hub) client connected {"id":"c_rxByp4tS_1","ip":"127.0.0.1","total":1}
+23:43:01 [INFO]  (hub) client connected {"id":"c_4DcRqdO5_2","ip":"127.0.0.1","total":2}
+23:43:02 [INFO]  (hub) client identified {"id":"c_rxByp4tS_1","username":"Alice"}
+23:43:02 [INFO]  (hub) client identified {"id":"c_4DcRqdO5_2","username":"Bob"}
+23:43:02 [INFO]  (hub) room matched {"roomId":"r_O1RphXsA","a":"Bob","b":"Alice"}
+23:43:02 [INFO]  (hub) client disconnected {"id":"c_rxByp4tS_1","total":1}
+23:43:02 [INFO]  (hub) client disconnected {"id":"c_4DcRqdO5_2","total":0}
+23:43:19 [INFO]  (hub) client connected {"id":"c_DkuGTKe5_3","ip":"127.0.0.1","total":1}
+23:43:19 [INFO]  (hub) client identified {"id":"c_DkuGTKe5_3","username":"Uploader"}
+23:43:19 [INFO]  (upload) upload complete {"id":"u_GC0fFja-BVg","name":"note.txt","bytes":21}
+23:43:19 [INFO]  (hub) client disconnected {"id":"c_DkuGTKe5_3","total":0}
